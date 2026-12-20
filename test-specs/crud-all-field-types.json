@@ -1,0 +1,120 @@
+{
+  "projectType": "crud",
+  "app": {
+    "name": "Everything App",
+    "theme": "ocean"
+  },
+  "entities": [
+    {
+      "name": "Student",
+      "label": "Student",
+      "enabled": true,
+      "fields": [
+        {
+          "name": "fullName",
+          "label": "Full Name",
+          "type": "text",
+          "required": true,
+          "showInList": true
+        },
+        {
+          "name": "email",
+          "label": "Email",
+          "type": "email",
+          "required": true,
+          "unique": true,
+          "showInList": true
+        },
+        {
+          "name": "age",
+          "label": "Age",
+          "type": "number",
+          "required": false,
+          "min": 16,
+          "max": 100,
+          "showInList": true
+        },
+        {
+          "name": "active",
+          "label": "Active",
+          "type": "boolean",
+          "required": false,
+          "showInList": true
+        }
+      ]
+    },
+    {
+      "name": "Course",
+      "label": "Course",
+      "enabled": true,
+      "fields": [
+        {
+          "name": "title",
+          "label": "Title",
+          "type": "text",
+          "required": true,
+          "showInList": true
+        },
+        {
+          "name": "description",
+          "label": "Description",
+          "type": "longText",
+          "required": false,
+          "showInList": false
+        },
+        {
+          "name": "credits",
+          "label": "Credits",
+          "type": "number",
+          "required": true,
+          "min": 1,
+          "max": 10,
+          "showInList": true
+        },
+        {
+          "name": "instructorEmail",
+          "label": "Instructor Email",
+          "type": "email",
+          "required": true,
+          "showInList": true
+        },
+        {
+          "name": "supportPhone",
+          "label": "Support Phone",
+          "type": "phone",
+          "required": false,
+          "showInList": false
+        },
+        {
+          "name": "startDate",
+          "label": "Start Date",
+          "type": "date",
+          "required": true,
+          "showInList": true
+        },
+        {
+          "name": "isOpen",
+          "label": "Open for Enrollment",
+          "type": "boolean",
+          "required": false,
+          "showInList": true
+        },
+        {
+          "name": "department",
+          "label": "Department",
+          "type": "dropdown",
+          "required": true,
+          "showInList": true,
+          "options": ["Computer Science", "Mathematics", "Physics", "Engineering"]
+        },
+        {
+          "name": "syllabusUrl",
+          "label": "Syllabus URL",
+          "type": "link",
+          "required": false,
+          "showInList": false
+        }
+      ]
+    }
+  ]
+}
