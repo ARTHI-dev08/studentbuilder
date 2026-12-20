@@ -1,0 +1,27 @@
+{
+  "files": [
+    { "template": "docs/README.md.ftl", "output": "README.md", "scope": "project", "condition": null },
+    { "template": "docs/EXPLAIN.md.ftl", "output": "EXPLAIN.md", "scope": "project", "condition": null },
+
+    { "template": "java/pom.xml.ftl", "output": "backend/pom.xml", "scope": "project", "condition": "hasBackend" },
+    { "template": "java/application.properties.ftl", "output": "backend/src/main/resources/application.properties", "scope": "project", "condition": "hasBackend" },
+    { "template": "java/Application.java.ftl", "output": "backend/src/main/java/{basePackagePath}/Application.java", "scope": "project", "condition": "hasBackend" },
+    { "template": "java/CorsConfig.java.ftl", "output": "backend/src/main/java/{basePackagePath}/config/CorsConfig.java", "scope": "project", "condition": "hasBackend" },
+    { "template": "java/GlobalExceptionHandler.java.ftl", "output": "backend/src/main/java/{basePackagePath}/api/GlobalExceptionHandler.java", "scope": "project", "condition": "hasBackend" },
+    { "template": "java/Entity.java.ftl", "output": "backend/src/main/java/{basePackagePath}/entity/{EntityName}.java", "scope": "section", "condition": "hasBackend" },
+    { "template": "java/Repository.java.ftl", "output": "backend/src/main/java/{basePackagePath}/repository/{EntityName}Repository.java", "scope": "section", "condition": "hasBackend" },
+    { "template": "java/Controller.java.ftl", "output": "backend/src/main/java/{basePackagePath}/api/{EntityName}Controller.java", "scope": "section", "condition": "hasBackend" },
+
+    { "template": "frontend/package.json.ftl", "output": "frontend/package.json", "scope": "project", "condition": null },
+    { "template": "frontend/vite.config.js.ftl", "output": "frontend/vite.config.js", "scope": "project", "condition": null },
+    { "template": "frontend/index.html.ftl", "output": "frontend/index.html", "scope": "project", "condition": null },
+    { "template": "frontend/main.jsx.ftl", "output": "frontend/src/main.jsx", "scope": "project", "condition": null },
+    { "template": "frontend/styles.css.ftl", "output": "frontend/src/styles.css", "scope": "project", "condition": null },
+    { "template": "frontend/entitiesConfig.js.ftl", "output": "frontend/src/entitiesConfig.js", "scope": "project", "condition": null },
+    { "template": "frontend/api.js.ftl", "output": "frontend/src/api.js", "scope": "project", "condition": null },
+    { "template": "frontend/App.jsx.ftl", "output": "frontend/src/App.jsx", "scope": "project", "condition": null },
+    { "template": "frontend/EntityTable.jsx.ftl", "output": "frontend/src/components/EntityTable.jsx", "scope": "project", "condition": null },
+    { "template": "frontend/EntityForm.jsx.ftl", "output": "frontend/src/components/EntityForm.jsx", "scope": "project", "condition": null },
+    { "template": "frontend/ConfirmDialog.jsx.ftl", "output": "frontend/src/components/ConfirmDialog.jsx", "scope": "project", "condition": null }
+  ]
+}
