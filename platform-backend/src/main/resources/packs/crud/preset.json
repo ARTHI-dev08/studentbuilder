@@ -1,0 +1,63 @@
+{
+  "id": "crud",
+  "displayName": "Simple CRUD App",
+  "description": "An admin dashboard with a sidebar, list table, add/edit form, and Spring Boot + H2 REST API.",
+  "presets": [
+    {
+      "name": "Student",
+      "label": "Student",
+      "enabled": true,
+      "fields": [
+        { "name": "fullName", "label": "Full Name", "type": "text", "required": true, "placeholder": "e.g. Aarav Patel", "defaultValue": "", "min": 2, "max": 100, "unique": false, "showInList": true, "options": [] },
+        { "name": "email", "label": "Email", "type": "email", "required": true, "placeholder": "student@college.edu", "defaultValue": "", "min": null, "max": 150, "unique": true, "showInList": true, "options": [] },
+        { "name": "rollNumber", "label": "Roll Number", "type": "text", "required": true, "placeholder": "CS-2026-001", "defaultValue": "", "min": 2, "max": 30, "unique": true, "showInList": true, "options": [] },
+        { "name": "branch", "label": "Branch", "type": "dropdown", "required": true, "placeholder": "", "defaultValue": "IT", "min": null, "max": null, "unique": false, "showInList": true, "options": ["IT", "CS", "ECE", "Mechanical"] },
+        { "name": "enrolledDate", "label": "Enrolled Date", "type": "date", "required": false, "placeholder": "", "defaultValue": "", "min": null, "max": null, "unique": false, "showInList": true, "options": [] }
+      ]
+    },
+    {
+      "name": "Book",
+      "label": "Book",
+      "enabled": true,
+      "fields": [
+        { "name": "title", "label": "Title", "type": "text", "required": true, "placeholder": "Clean Code", "defaultValue": "", "min": 1, "max": 150, "unique": false, "showInList": true, "options": [] },
+        { "name": "author", "label": "Author", "type": "text", "required": true, "placeholder": "Robert Martin", "defaultValue": "", "min": 1, "max": 100, "unique": false, "showInList": true, "options": [] },
+        { "name": "isbn", "label": "ISBN", "type": "text", "required": true, "placeholder": "978-0132350884", "defaultValue": "", "min": 5, "max": 20, "unique": true, "showInList": true, "options": [] },
+        { "name": "price", "label": "Price", "type": "number", "required": false, "placeholder": "499", "defaultValue": "", "min": 0, "max": 100000, "unique": false, "showInList": true, "options": [] },
+        { "name": "available", "label": "Available", "type": "boolean", "required": false, "placeholder": "", "defaultValue": "true", "min": null, "max": null, "unique": false, "showInList": true, "options": [] }
+      ]
+    },
+    {
+      "name": "Product",
+      "label": "Product",
+      "enabled": true,
+      "fields": [
+        { "name": "productName", "label": "Product Name", "type": "text", "required": true, "placeholder": "Wireless Mouse", "defaultValue": "", "min": 2, "max": 120, "unique": false, "showInList": true, "options": [] },
+        { "name": "category", "label": "Category", "type": "dropdown", "required": true, "placeholder": "", "defaultValue": "Electronics", "min": null, "max": null, "unique": false, "showInList": true, "options": ["Electronics", "Stationery", "Accessories", "Books"] },
+        { "name": "price", "label": "Price", "type": "number", "required": true, "placeholder": "25.00", "defaultValue": "", "min": 0, "max": 1000000, "unique": false, "showInList": true, "options": [] },
+        { "name": "inStock", "label": "In Stock", "type": "boolean", "required": false, "placeholder": "", "defaultValue": "true", "min": null, "max": null, "unique": false, "showInList": true, "options": [] },
+        { "name": "description", "label": "Description", "type": "longText", "required": false, "placeholder": "Short product details", "defaultValue": "", "min": null, "max": 500, "unique": false, "showInList": false, "options": [] }
+      ]
+    },
+    {
+      "name": "Employee",
+      "label": "Employee",
+      "enabled": true,
+      "fields": [
+        { "name": "fullName", "label": "Full Name", "type": "text", "required": true, "placeholder": "Priya Sharma", "defaultValue": "", "min": 2, "max": 100, "unique": false, "showInList": true, "options": [] },
+        { "name": "email", "label": "Email", "type": "email", "required": true, "placeholder": "priya@company.com", "defaultValue": "", "min": null, "max": 150, "unique": true, "showInList": true, "options": [] },
+        { "name": "phone", "label": "Phone", "type": "phone", "required": false, "placeholder": "+91 98765 43210", "defaultValue": "", "min": null, "max": 20, "unique": false, "showInList": true, "options": [] },
+        { "name": "department", "label": "Department", "type": "dropdown", "required": true, "placeholder": "", "defaultValue": "Engineering", "min": null, "max": null, "unique": false, "showInList": true, "options": ["Engineering", "HR", "Finance", "Operations"] },
+        { "name": "joinDate", "label": "Join Date", "type": "date", "required": false, "placeholder": "", "defaultValue": "", "min": null, "max": null, "unique": false, "showInList": true, "options": [] }
+      ]
+    },
+    {
+      "name": "Blank",
+      "label": "Blank Entity",
+      "enabled": true,
+      "fields": [
+        { "name": "title", "label": "Title", "type": "text", "required": true, "placeholder": "Enter title", "defaultValue": "", "min": 1, "max": 100, "unique": false, "showInList": true, "options": [] }
+      ]
+    }
+  ]
+}
