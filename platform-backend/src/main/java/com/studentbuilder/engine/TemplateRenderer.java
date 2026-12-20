@@ -7,6 +7,7 @@ import freemarker.template.Configuration;
 import freemarker.template.Template;
 import freemarker.template.TemplateException;
 import freemarker.template.TemplateExceptionHandler;
+import freemarker.template.TemplateNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringWriter;
@@ -62,7 +63,8 @@ public class TemplateRenderer {
                 data.put("section", planned.section());
             }
             String templatePath = model.getProjectType() + "/templates/" + planned.template();
-            String content = renderTemplate(templatePath, data);
+            String content = renderTemplate(
+                    model.getProjectType(), planned.template(), planned.manifestOutput(), templatePath, data);
             files.add(GeneratedFile.ofText(planned.outputPath(), content));
         }
 
@@ -84,11 +86,11 @@ public class TemplateRenderer {
             if ("section".equalsIgnoreCase(entry.getScope())) {
                 for (SectionModel section : model.getSections()) {
                     String outputPath = resolvePath(entry.getOutput(), model, section);
-                    planned.add(new PlannedRender(entry.getTemplate(), outputPath, section));
+                    planned.add(new PlannedRender(entry.getTemplate(), entry.getOutput(), outputPath, section));
                 }
             } else {
                 String outputPath = resolvePath(entry.getOutput(), model, null);
-                planned.add(new PlannedRender(entry.getTemplate(), outputPath, null));
+                planned.add(new PlannedRender(entry.getTemplate(), entry.getOutput(), outputPath, null));
             }
         }
         return planned;
@@ -115,12 +117,15 @@ public class TemplateRenderer {
         return resolved;
     }
 
-    private String renderTemplate(String templatePath, Map<String, Object> data) {
+    private String renderTemplate(
+            String pack, String templateName, String manifestOutput, String templatePath, Map<String, Object> data) {
         try {
             Template template = freemarkerConfig.getTemplate(templatePath);
             StringWriter writer = new StringWriter();
             template.process(data, writer);
             return writer.toString();
+        } catch (TemplateNotFoundException ex) {
+            throw new MissingTemplateException(pack, templateName, manifestOutput, ex);
         } catch (IOException | TemplateException ex) {
             throw new IllegalStateException("Failed to render template: " + templatePath, ex);
         }
@@ -138,5 +143,5 @@ public class TemplateRenderer {
         }
     }
 
-    private record PlannedRender(String template, String outputPath, SectionModel section) {}
+    private record PlannedRender(String template, String manifestOutput, String outputPath, SectionModel section) {}
 }

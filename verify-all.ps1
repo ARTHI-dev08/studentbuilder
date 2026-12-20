@@ -77,6 +77,24 @@ function New-SampleRecord {
     return $record
 }
 
+function Get-HttpErrorMessage {
+    param([System.Management.Automation.ErrorRecord]$ErrorRecord)
+    if ($ErrorRecord.ErrorDetails -and $ErrorRecord.ErrorDetails.Message) {
+        return $ErrorRecord.ErrorDetails.Message
+    }
+    $resp = $ErrorRecord.Exception.Response
+    if ($null -ne $resp) {
+        try {
+            $reader = New-Object System.IO.StreamReader($resp.GetResponseStream())
+            $body = $reader.ReadToEnd()
+            if (-not [string]::IsNullOrWhiteSpace($body)) {
+                return $body
+            }
+        } catch { }
+    }
+    return $ErrorRecord.Exception.Message
+}
+
 $specFiles = Get-ChildItem -Path $SpecsDir -Filter "*.json" | Sort-Object Name
 if ($specFiles.Count -eq 0) {
     Write-Host "No spec files found in $SpecsDir" -ForegroundColor Red
@@ -119,103 +137,119 @@ try {
         $specRaw = Get-Content -Raw -Path $specFile.FullName
         $specObj = $specRaw | ConvertFrom-Json
 
-        $feStatus = "FAIL"
-        $bePkgStatus = "FAIL"
-        $beApiStatus = "FAIL"
+        $genStatus = "FAIL"
+        $feStatus = "SKIP"
+        $bePkgStatus = "SKIP"
+        $beApiStatus = "SKIP"
 
         try {
             Write-Host "[$specName] Generating ZIP via /api/generate..."
             Invoke-WebRequest -Method Post -Uri "http://localhost:8080/api/generate" `
                 -ContentType "application/json" -Body $specRaw -OutFile $zipPath -UseBasicParsing
             Expand-Archive -Path $zipPath -DestinationPath $appDir -Force
-
-            # 1. Frontend: npm install + npm run build
-            Write-Host "[$specName] Running npm install && npm run build..."
-            Push-Location (Join-Path $appDir "frontend")
-            try {
-                cmd /c "npm install"
-                if ($LASTEXITCODE -ne 0) { throw "npm install failed" }
-                cmd /c "npm run build"
-                if ($LASTEXITCODE -ne 0) { throw "npm run build failed" }
-                $feStatus = "PASS"
-                Write-Host "[$specName] Frontend build: PASS" -ForegroundColor Green
-            } finally {
-                Pop-Location
-            }
+            $genStatus = "PASS"
+            Write-Host "[$specName] Generate: PASS" -ForegroundColor Green
         } catch {
-            Write-Host "[$specName] Frontend build: FAIL ($_)" -ForegroundColor Red
+            $serverMsg = Get-HttpErrorMessage -ErrorRecord $_
+            Write-Host "[$specName] Generate: FAIL - $serverMsg" -ForegroundColor Red
         }
 
-        try {
-            # 2. Backend: mvnw.cmd package
-            Write-Host "[$specName] Running mvnw.cmd package..."
-            Push-Location (Join-Path $appDir "backend")
+        if ($genStatus -eq "PASS") {
+            $feStatus = "FAIL"
             try {
-                cmd /c ".\mvnw.cmd package"
-                if ($LASTEXITCODE -ne 0) { throw "mvnw.cmd package failed" }
-                $bePkgStatus = "PASS"
-                Write-Host "[$specName] Backend package: PASS" -ForegroundColor Green
-            } finally {
-                Pop-Location
-            }
-        } catch {
-            Write-Host "[$specName] Backend package: FAIL ($_)" -ForegroundColor Red
-        }
-
-        if ($bePkgStatus -eq "PASS") {
-            $genProc = $null
-            try {
-                # 3. Smoke-test generated backend on port 8081
-                $jarFile = Get-ChildItem -Path (Join-Path $appDir "backend\target\*.jar") |
-                    Where-Object { $_.Name -notlike "*.original" } |
-                    Select-Object -First 1
-                if ($null -eq $jarFile) {
-                    throw "Built JAR not found in backend\target"
+                # 1. Frontend: npm install + npm run build
+                Write-Host "[$specName] Running npm install && npm run build..."
+                Push-Location (Join-Path $appDir "frontend")
+                try {
+                    cmd /c "npm install"
+                    if ($LASTEXITCODE -ne 0) { throw "npm install failed" }
+                    cmd /c "npm run build"
+                    if ($LASTEXITCODE -ne 0) { throw "npm run build failed" }
+                    $feStatus = "PASS"
+                    Write-Host "[$specName] Frontend build: PASS" -ForegroundColor Green
+                } finally {
+                    Pop-Location
                 }
-
-                $firstEntity = $specObj.entities[0]
-                $apiPath = Get-EntityApiPath -EntityName $firstEntity.name
-                $genUrl = "http://localhost:8081$apiPath"
-
-                Write-Host "[$specName] Starting generated backend on port 8081..."
-                $genOut = Join-Path $specDir "generated-stdout.log"
-                $genErr = Join-Path $specDir "generated-stderr.log"
-                $genProc = Start-Process -FilePath "java" `
-                    -ArgumentList "-jar", "`"$($jarFile.FullName)`"", "--server.port=8081" `
-                    -WorkingDirectory (Join-Path $appDir "backend") `
-                    -RedirectStandardOutput $genOut `
-                    -RedirectStandardError $genErr `
-                    -PassThru -WindowStyle Hidden
-
-                if (-not (Wait-ForUrl -Url $genUrl -TimeoutSeconds 90)) {
-                    throw "Generated backend failed to respond at $genUrl"
-                }
-
-                $sample = New-SampleRecord -Entity $firstEntity
-                $sampleJson = $sample | ConvertTo-Json -Depth 5
-                Write-Host "[$specName] POSTing sample $($firstEntity.name) to $genUrl..."
-                $created = Invoke-RestMethod -Method Post -Uri $genUrl -ContentType "application/json" -Body $sampleJson
-
-                Write-Host "[$specName] GETting list from $genUrl..."
-                $list = Invoke-RestMethod -Method Get -Uri $genUrl
-                $found = $list | Where-Object { $_.id -eq $created.id }
-                if ($null -eq $found) {
-                    throw "Created record (id=$($created.id)) was not returned by GET $genUrl"
-                }
-
-                $beApiStatus = "PASS"
-                Write-Host "[$specName] Backend API smoke test: PASS" -ForegroundColor Green
             } catch {
-                Write-Host "[$specName] Backend API smoke test: FAIL ($_)" -ForegroundColor Red
-            } finally {
-                Stop-ProcessTree -Process $genProc
+                Write-Host "[$specName] Frontend build: FAIL ($_)" -ForegroundColor Red
+            }
+
+            $bePkgStatus = "FAIL"
+            try {
+                # 2. Backend: mvnw.cmd package
+                Write-Host "[$specName] Running mvnw.cmd package..."
+                Push-Location (Join-Path $appDir "backend")
+                try {
+                    cmd /c ".\mvnw.cmd package"
+                    if ($LASTEXITCODE -ne 0) { throw "mvnw.cmd package failed" }
+                    $bePkgStatus = "PASS"
+                    Write-Host "[$specName] Backend package: PASS" -ForegroundColor Green
+                } finally {
+                    Pop-Location
+                }
+            } catch {
+                Write-Host "[$specName] Backend package: FAIL ($_)" -ForegroundColor Red
+            }
+
+            if ($bePkgStatus -eq "PASS") {
+                $beApiStatus = "FAIL"
+                $genProc = $null
+                try {
+                    # 3. Smoke-test generated backend on port 8081
+                    $jarFile = Get-ChildItem -Path (Join-Path $appDir "backend\target\*.jar") |
+                        Where-Object { $_.Name -notlike "*.original" } |
+                        Select-Object -First 1
+                    if ($null -eq $jarFile) {
+                        throw "Built JAR not found in backend\target"
+                    }
+
+                    $firstEntity = $specObj.entities[0]
+                    $apiPath = Get-EntityApiPath -EntityName $firstEntity.name
+                    $genUrl = "http://localhost:8081$apiPath"
+
+                    Write-Host "[$specName] Starting generated backend on port 8081..."
+                    $genOut = Join-Path $specDir "generated-stdout.log"
+                    $genErr = Join-Path $specDir "generated-stderr.log"
+                    $genProc = Start-Process -FilePath "java" `
+                        -ArgumentList "-jar", "`"$($jarFile.FullName)`"", "--server.port=8081" `
+                        -WorkingDirectory (Join-Path $appDir "backend") `
+                        -RedirectStandardOutput $genOut `
+                        -RedirectStandardError $genErr `
+                        -PassThru -WindowStyle Hidden
+
+                    if (-not (Wait-ForUrl -Url $genUrl -TimeoutSeconds 90)) {
+                        throw "Generated backend failed to respond at $genUrl"
+                    }
+
+                    $sample = New-SampleRecord -Entity $firstEntity
+                    $sampleJson = $sample | ConvertTo-Json -Depth 5
+                    Write-Host "[$specName] POSTing sample $($firstEntity.name) to $genUrl..."
+                    $created = Invoke-RestMethod -Method Post -Uri $genUrl -ContentType "application/json" -Body $sampleJson
+
+                    Write-Host "[$specName] GETting list from $genUrl..."
+                    $list = Invoke-RestMethod -Method Get -Uri $genUrl
+                    $found = $list | Where-Object { $_.id -eq $created.id }
+                    if ($null -eq $found) {
+                        throw "Created record (id=$($created.id)) was not returned by GET $genUrl"
+                    }
+
+                    $beApiStatus = "PASS"
+                    Write-Host "[$specName] Backend API smoke test: PASS" -ForegroundColor Green
+                } catch {
+                    Write-Host "[$specName] Backend API smoke test: FAIL ($_)" -ForegroundColor Red
+                } finally {
+                    Stop-ProcessTree -Process $genProc
+                }
+            } else {
+                Write-Host "[$specName] Skipping backend API smoke test because package failed." -ForegroundColor DarkYellow
             }
         } else {
-            Write-Host "[$specName] Skipping backend API smoke test because package failed." -ForegroundColor DarkYellow
+            Write-Host "[$specName] Skipping frontend/backend steps because generate failed." -ForegroundColor DarkYellow
         }
 
         $results += [PSCustomObject]@{
             Spec           = $specName
+            Generate       = $genStatus
             FrontendBuild  = $feStatus
             BackendPackage = $bePkgStatus
             BackendApi     = $beApiStatus
@@ -229,7 +263,7 @@ Write-Host "`n=== Verification Summary ===" -ForegroundColor Cyan
 $results | Format-Table -AutoSize
 
 $hasFailure = $results | Where-Object {
-    $_.FrontendBuild -ne "PASS" -or $_.BackendPackage -ne "PASS" -or $_.BackendApi -ne "PASS"
+    $_.Generate -eq "FAIL" -or $_.FrontendBuild -eq "FAIL" -or $_.BackendPackage -eq "FAIL" -or $_.BackendApi -eq "FAIL"
 }
 if ($hasFailure) {
     exit 1

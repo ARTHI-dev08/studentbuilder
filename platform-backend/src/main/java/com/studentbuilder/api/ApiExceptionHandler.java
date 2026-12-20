@@ -1,5 +1,6 @@
 package com.studentbuilder.api;
 
+import com.studentbuilder.engine.MissingTemplateException;
 import com.studentbuilder.engine.ValidationException;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +31,17 @@ public class ApiExceptionHandler {
                 "valid", false,
                 "error", ex.getMessage(),
                 "errors", List.of(ex.getMessage())
+        ));
+    }
+
+    @ExceptionHandler(MissingTemplateException.class)
+    public ResponseEntity<Map<String, Object>> handleMissingTemplate(MissingTemplateException ex) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                "status", 500,
+                "error", ex.getMessage(),
+                "pack", ex.getPack(),
+                "template", ex.getTemplate(),
+                "manifestEntry", ex.getManifestEntry()
         ));
     }
 }
