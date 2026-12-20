@@ -44,7 +44,7 @@ public class ${section.pascalName} {
     @NotNull(message = "${f.label} is required")
 </#if>
 <#if f.email>
-    @Email(message = "${f.label} must be a valid email address")
+    @Email(regexp = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", message = "${f.label} must be a valid email address (e.g. name@college.edu)")
 </#if>
 <#if f.stringType && !f.booleanField && (f.hasMin || f.hasMax)>
     @Size(<#if f.hasMin>min = ${f.minInt}</#if><#if f.hasMin && f.hasMax>, </#if><#if f.hasMax>max = ${f.maxInt}</#if>, message = "${f.label} length is out of range")

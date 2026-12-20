@@ -1,5 +1,6 @@
 target/
 node_modules/
+platform-ui/node_modules/
 dist/
 .idea/
 .vscode/

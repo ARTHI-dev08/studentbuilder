@@ -127,7 +127,7 @@ body {
 }
 
 .actions-col, .actions-cell { white-space: nowrap; width: 1%; }
-.actions-cell { display: flex; gap: 8px; }
+.actions-cell .btn + .btn { margin-left: 8px; }
 .status-message { color: var(--muted); padding: 24px 0; }
 .alert { padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
 .alert-error { background: var(--error-bg); color: var(--error-text); }

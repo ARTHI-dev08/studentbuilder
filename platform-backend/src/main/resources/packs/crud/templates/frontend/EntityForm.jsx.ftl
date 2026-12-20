@@ -82,6 +82,8 @@ function FieldInput({ field, value, onChange }) {
       id={field.name}
       name={field.name}
       type={INPUT_TYPES[field.type] || 'text'}
+      pattern={field.type === 'email' ? '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$' : undefined}
+      title={field.type === 'email' ? 'Enter a valid email address with a domain (e.g. name@college.edu)' : undefined}
       step={field.type === 'number' ? 'any' : undefined}
       min={field.type === 'number' && field.min !== null ? field.min : undefined}
       max={field.type === 'number' && field.max !== null ? field.max : undefined}
