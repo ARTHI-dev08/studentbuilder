@@ -22,7 +22,7 @@
     { "template": "frontend/App.jsx.ftl", "output": "frontend/src/App.jsx", "scope": "project", "condition": null },
     { "template": "frontend/EntityPage.jsx.ftl", "output": "frontend/src/EntityPage.jsx", "scope": "project", "condition": null },
     { "template": "frontend/EntityTable.jsx.ftl", "output": "frontend/src/components/EntityTable.jsx", "scope": "project", "condition": null },
-    { "template": "frontend/EntityForm.jsx.ftl", "output": "frontend/src/components/EntityForm.jsx", "scope": "project", "condition": null },
+    { "template": "frontend/EntityForm.jsx.ftl", "output": "frontend/src/EntityForm.jsx", "scope": "project", "condition": null },
     { "template": "frontend/ConfirmDialog.jsx.ftl", "output": "frontend/src/ConfirmDialog.jsx", "scope": "project", "condition": null }
   ]
 }
