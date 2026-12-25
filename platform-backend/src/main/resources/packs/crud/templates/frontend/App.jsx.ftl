@@ -15,6 +15,8 @@ const ENTITIES = [
         name: '${f.name?js_string}',
         label: '${f.label?js_string}',
         type: '${f.type?js_string}',
+        placeholder: '${f.placeholder?js_string}',
+        defaultValue: '${f.defaultValue?js_string}',
         htmlInputType: '${f.htmlInputType?js_string}',
         required: ${f.required?c},
         unique: ${f.unique?c},
@@ -38,7 +40,7 @@ export default function App() {
     <div className="app-shell" data-theme="${project.theme?js_string}">
       <aside className="sidebar">
         <div className="sidebar-header">
-          <h1 className="app-title">${project.appName?html}</h1>
+          <h1 className="app-title"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="2" width="9" height="9" rx="2" stroke="currentColor" strokeWidth="2"/><rect x="13" y="2" width="9" height="9" rx="2" stroke="currentColor" strokeWidth="2"/><rect x="2" y="13" width="9" height="9" rx="2" stroke="currentColor" strokeWidth="2"/><rect x="13" y="13" width="9" height="9" rx="2" stroke="currentColor" strokeWidth="2"/></svg> ${project.appName?html}</h1>
         </div>
         <nav className="sidebar-nav" aria-label="Entities">
           {ENTITIES.map((entity) => (
@@ -48,7 +50,7 @@ export default function App() {
               className={`nav-link${r"${entity.name === selectedEntity?.name ? ' active' : ''}"}`}
               onClick={() => setSelectedName(entity.name)}
             >
-              {entity.label}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5h14v14H5zM8 9h8M8 13h8" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>{entity.label}
             </button>
           ))}
         </nav>

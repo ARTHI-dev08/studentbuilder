@@ -31,9 +31,17 @@ export default function EntityPage({ entity }) {
   const [formOpen, setFormOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [toast, setToast] = useState('');
 
   // Only show columns marked with showInList = true.
   const listFields = entity.fields.filter((field) => field.showInList);
+  const matching = records.filter(record =>
+    listFields.some(field => String(record[field.name] ?? '').toLowerCase().includes(search.toLowerCase()))
+  );
+  const pageCount = Math.max(1, Math.ceil(matching.length / 10));
+  const visible = matching.slice((page - 1) * 10, page * 10);
 
   async function loadRecords() {
     setLoading(true);
@@ -53,6 +61,8 @@ export default function EntityPage({ entity }) {
     setFormOpen(false);
     setEditingRecord(null);
     setDeleteTarget(null);
+    setSearch('');
+    setPage(1);
     loadRecords();
   }, [entity.apiPath]);
 
@@ -70,6 +80,7 @@ export default function EntityPage({ entity }) {
     setFormOpen(false);
     setEditingRecord(null);
     loadRecords();
+    setToast('Record saved.');
   }
 
   function handleCancelForm() {
@@ -83,6 +94,7 @@ export default function EntityPage({ entity }) {
       await remove(entity.apiPath, deleteTarget.id);
       setDeleteTarget(null);
       loadRecords();
+      setToast('Record deleted.');
     } catch (err) {
       setDeleteTarget(null);
       setError(err.message || 'Could not delete the record.');
@@ -98,6 +110,13 @@ export default function EntityPage({ entity }) {
         </button>
       </div>
 
+      <div className="table-toolbar">
+        <label htmlFor="record-search">Search {entity.label}</label>
+        <input id="record-search" type="search" value={search} placeholder="Search visible columns..." onChange={event => { setSearch(event.target.value); setPage(1); }} />
+        <span>{matching.length} records</span>
+      </div>
+      {toast && <div className="toast" role="status">{toast}<button type="button" aria-label="Dismiss notification" onClick={() => setToast('')}>×</button></div>}
+
       {error && (
         <div className="alert alert-error" role="alert">
           {error}
@@ -110,6 +129,8 @@ export default function EntityPage({ entity }) {
         <p className="status-message">
           No {entity.label.toLowerCase()} records yet. Click &quot;Add new&quot; to create one.
         </p>
+      ) : matching.length === 0 ? (
+        <p className="status-message">No records match your search. Try another term.</p>
       ) : (
         <div className="table-wrapper">
           <table className="data-table">
@@ -122,7 +143,7 @@ export default function EntityPage({ entity }) {
               </tr>
             </thead>
             <tbody>
-              {records.map((record) => (
+              {visible.map((record) => (
                 <tr key={record.id}>
                   {listFields.map((field) => (
                     <td key={field.name}>{formatCellValue(field, record[field.name])}</td>
@@ -149,6 +170,11 @@ export default function EntityPage({ entity }) {
           </table>
         </div>
       )}
+      {matching.length > 10 && <nav className="pagination" aria-label="List pages">
+        <button type="button" className="btn btn-secondary" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
+        <span>Page {page} of {pageCount}</span>
+        <button type="button" className="btn btn-secondary" disabled={page === pageCount} onClick={() => setPage(page + 1)}>Next</button>
+      </nav>}
 
       {formOpen && (
         <EntityForm

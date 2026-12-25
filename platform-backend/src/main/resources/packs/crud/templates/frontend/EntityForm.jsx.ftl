@@ -1,5 +1,5 @@
 // Add and edit modal form for ${project.appName} entities.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { create, update } from './api.js';
 
 const INPUT_TYPES = { text: 'text', email: 'email', phone: 'tel', date: 'date', link: 'url' };
@@ -96,6 +96,8 @@ function FieldInput({ field, value, onChange }) {
 }
 
 export default function EntityForm({ entity, record, onSaved, onCancel }) {
+  const formRef = useRef(null);
+  useEffect(() => { formRef.current?.querySelector('input,textarea,select')?.focus(); }, []);
   const isEditing = Boolean(record);
   const [values, setValues] = useState(() => buildInitialValues(entity.fields, record));
   const [saving, setSaving] = useState(false);
@@ -132,7 +134,7 @@ export default function EntityForm({ entity, record, onSaved, onCancel }) {
 
   return (
     <div className="modal-backdrop" role="presentation">
-      <form className="modal entity-form" onSubmit={handleSubmit} aria-label={`${r"${isEditing ? 'Edit' : 'Add'} ${entity.label}"}`}>
+      <form ref={formRef} className="modal entity-form" onSubmit={handleSubmit} aria-label={`${r"${isEditing ? 'Edit' : 'Add'} ${entity.label}"}`} onKeyDown={event => { if (event.key === 'Escape') onCancel(); }}>
         <h3>{isEditing ? `Edit ${r"${entity.label}"}` : `Add ${r"${entity.label}"}`}</h3>
 
         {error && <div className="alert alert-error" role="alert">{error}</div>}

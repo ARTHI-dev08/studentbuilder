@@ -56,10 +56,11 @@ body {
   gap: 20px;
 }
 
-.app-title { margin: 0; font-size: 1.15rem; font-weight: 700; padding: 0 8px; }
+.app-title { margin: 0; font-size: 1.15rem; font-weight: 700; padding: 0 8px; display:flex; align-items:center; gap:9px; }
 .sidebar-nav { display: flex; flex-direction: column; gap: 6px; }
 
 .nav-link {
+  display:flex;align-items:center;gap:10px;
   text-align: left;
   background: transparent;
   color: var(--sidebar-text);
@@ -129,6 +130,7 @@ body {
 .actions-col, .actions-cell { white-space: nowrap; width: 1%; }
 .actions-cell .btn + .btn { margin-left: 8px; }
 .status-message { color: var(--muted); padding: 24px 0; }
+.table-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px}.table-toolbar label{font-weight:600}.table-toolbar input{min-width:240px;max-width:390px;flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}.table-toolbar span{color:var(--muted)}.pagination{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:18px 0}.toast{position:fixed;bottom:24px;right:24px;z-index:60;display:flex;align-items:center;gap:20px;padding:14px 18px;border-radius:10px;background:var(--sidebar-bg);color:var(--sidebar-text);box-shadow:0 10px 30px #0003}.toast button{border:0;background:transparent;color:inherit;font-size:1.3rem}
 .alert { padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
 .alert-error { background: var(--error-bg); color: var(--error-text); }
 
@@ -174,6 +176,8 @@ body {
   color: var(--text);
   font: inherit;
 }
+
+:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
 
 @media (max-width: 768px) {
   .sidebar { position: static; width: 100%; }
