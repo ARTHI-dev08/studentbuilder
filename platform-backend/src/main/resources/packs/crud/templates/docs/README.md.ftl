@@ -1,44 +1,19 @@
-<!--
-  Generated README for ${project.appName}.
-  Lists exact PowerShell commands to run both the Spring Boot backend and React frontend.
--->
 # ${project.appName}
 
-Generated CRUD application using **Spring Boot ${project.target.springBootVersion}** (Java ${project.target.javaVersion}, JPA, H2) and **React + Vite**.
+Generated CRUD dashboard with React and Vite, backed by <#if project.targetId == "java">Spring Boot ${project.target.springBootVersion}, JPA and H2<#else>ASP.NET Core .NET 10, EF Core and SQLite</#if>.
 
-- Theme: `${project.theme}`
-- Entities: <#list project.sections as s>`${s.pascalName}`<#sep>, </#list>
+Theme: `${project.theme}`. Entities: <#list project.sections as s>`${s.pascalName}`<#sep>, </#list>.
 
-## Prerequisites
+## Run on Windows PowerShell
 
-- **Java ${project.target.javaVersion}** (with `JAVA_HOME` configured)
-- **Node.js 18+** and `npm`
-- **No global Maven install needed** — `backend\mvnw.cmd` is included. **The first run of `.\mvnw.cmd` needs an internet connection** to download Maven and project dependencies.
-
-## 1. Run the Backend (PowerShell)
+In the first terminal:
 
 ```powershell
 cd backend
-.\mvnw.cmd spring-boot:run
+<#if project.targetId == "java">.\mvnw.cmd spring-boot:run<#else>dotnet run</#if>
 ```
 
-The API starts at `http://localhost:8080`.
-The H2 in-memory database console is available at `http://localhost:8080/h2-console` using JDBC URL `jdbc:h2:mem:appdb` and username `sa` (blank password).
-
-### REST Endpoints
-
-<#list project.sections as s>
-- `${s.pascalName}`:
-  - `GET ${s.apiPath}`
-  - `GET ${s.apiPath}/{id}`
-  - `POST ${s.apiPath}`
-  - `PUT ${s.apiPath}/{id}`
-  - `DELETE ${s.apiPath}/{id}`
-</#list>
-
-## 2. Run the Frontend (PowerShell)
-
-Open a **second** PowerShell window:
+In a second terminal:
 
 ```powershell
 cd frontend
@@ -46,16 +21,12 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser. Vite proxies `/api` requests to `http://localhost:8080`.
+Open `http://localhost:5173`. The frontend proxies `/api` to `http://localhost:8080`. First run needs internet access to download npm and <#if project.targetId == "java">Maven<#else>NuGet</#if> dependencies. After installation the app uses no CDN, remote fonts or remote images.
 
-## Build for Production
+## REST API
 
-```powershell
-cd backend
-.\mvnw.cmd package
+<#list project.sections as s>
+- `${s.pascalName}`: `GET ${s.apiPath}`, `GET ${s.apiPath}/{id}`, `POST ${s.apiPath}`, `PUT ${s.apiPath}/{id}`, `DELETE ${s.apiPath}/{id}`
+</#list>
 
-cd ..\frontend
-npm run build
-```
-
-See [EXPLAIN.md](EXPLAIN.md) for how each choice you made in the builder maps to the files in this project.
+See [EXPLAIN.md](EXPLAIN.md) to understand how spec choices map to source files.

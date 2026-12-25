@@ -104,5 +104,5 @@ public class FieldModel {
     public boolean isBooleanField() { return "boolean".equals(type); }
     public boolean isDropdown() { return "dropdown".equals(type); }
     public boolean isLink() { return "link".equals(type); }
-    public boolean isStringType() { return "String".equals(targetType); }
+    public boolean isStringType() { return "String".equals(targetType) || "string".equals(targetType); }
 }

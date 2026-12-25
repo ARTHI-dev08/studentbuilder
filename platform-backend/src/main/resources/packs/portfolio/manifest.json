@@ -15,6 +15,8 @@
     { "template": "java/CorsConfig.java.ftl", "output": "backend/src/main/java/{basePackagePath}/config/CorsConfig.java", "scope": "project", "condition": "javaBackend" },
     { "template": "java/Message.java.ftl", "output": "backend/src/main/java/{basePackagePath}/model/Message.java", "scope": "project", "condition": "javaBackend" },
     { "template": "java/MessageRepository.java.ftl", "output": "backend/src/main/java/{basePackagePath}/model/MessageRepository.java", "scope": "project", "condition": "javaBackend" },
-    { "template": "java/MessageController.java.ftl", "output": "backend/src/main/java/{basePackagePath}/api/MessageController.java", "scope": "project", "condition": "javaBackend" }
+    { "template": "java/MessageController.java.ftl", "output": "backend/src/main/java/{basePackagePath}/api/MessageController.java", "scope": "project", "condition": "javaBackend" },
+    { "template": "csharp/App.csproj.ftl", "output": "backend/App.csproj", "scope": "project", "condition": "csharpBackend" },
+    { "template": "csharp/Program.cs.ftl", "output": "backend/Program.cs", "scope": "project", "condition": "csharpBackend" }
   ]
 }

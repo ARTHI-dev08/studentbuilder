@@ -1,0 +1,68 @@
+{
+  "projectType": "crud",
+  "app": {
+    "name": "Student Tracker",
+    "theme": "light"
+  },
+  "entities": [
+    {
+      "name": "Student",
+      "label": "Student",
+      "enabled": true,
+      "fields": [
+        {
+          "name": "fullName",
+          "label": "Full Name",
+          "type": "text",
+          "required": true,
+          "showInList": true
+        },
+        {
+          "name": "email",
+          "label": "Email",
+          "type": "email",
+          "required": true,
+          "unique": true,
+          "showInList": true
+        },
+        {
+          "name": "phone",
+          "label": "Phone",
+          "type": "phone",
+          "required": false,
+          "showInList": false
+        },
+        {
+          "name": "dob",
+          "label": "Date of Birth",
+          "type": "date",
+          "required": false,
+          "showInList": false
+        },
+        {
+          "name": "branch",
+          "label": "Branch",
+          "type": "dropdown",
+          "required": false,
+          "showInList": false,
+          "options": [
+            "CSE",
+            "IT",
+            "ECE",
+            "MECH"
+          ]
+        },
+        {
+          "name": "cgpa",
+          "label": "CGPA",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 10,
+          "showInList": true
+        }
+      ]
+    }
+  ],
+  "target": "csharp"
+}

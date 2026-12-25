@@ -1,53 +1,45 @@
-<!--
-  Generated explanation guide for ${project.appName}.
-  Maps every choice made in the builder to the exact source files produced.
--->
-# How Your Choices Shaped This Project
+# How your choices shaped this project
 
-This file connects each decision from the Student App Builder spec to the generated code so you can explain every file in an interview or viva.
+The JSON spec drives the generator. Each file below has one job, so you can explain the project in an interview.
 
-## Project-Level Decisions
+| Decision | Value | Effect |
+| --- | --- | --- |
+| Project type | CRUD | A dashboard and REST API are generated |
+| App name | ${project.appName} | Display name and generated package names |
+| Theme | ${project.theme} | CSS color tokens in `frontend/src/styles.css` |
+| Target | ${project.targetId} | Backend framework and language |
 
-| Your Decision | Value | Files Generated / Affected |
-| :--- | :--- | :--- |
-| Project type | `crud` | Admin dashboard UI in `frontend/` + Spring Boot REST API in `backend/` |
-| App name | `${project.appName}` | `frontend/index.html`, `frontend/src/App.jsx`, `backend/pom.xml`, base package `${project.basePackage}` |
-| Theme | `${project.theme}` | CSS variables in `frontend/src/styles.css` |
-| Output target | `java` (Spring Boot ${project.target.springBootVersion}) | `backend/pom.xml`, `backend/mvnw.cmd`, `backend/src/main/java/**` |
+## Frontend
 
-## Shared Backend Files
+- `frontend/src/App.jsx` contains the dashboard shell and entity metadata.
+- `frontend/src/EntityPage.jsx` displays records, search, pagination and status.
+- `frontend/src/EntityForm.jsx` handles create and edit forms.
+- `frontend/src/ConfirmDialog.jsx` asks before delete.
+- `frontend/src/api.js` keeps HTTP requests in one place.
+- `frontend/src/styles.css` defines layout and theme colors.
 
-- `backend/src/main/java/${project.basePackagePath}/Application.java` — starts the Spring Boot server.
-- `backend/src/main/java/${project.basePackagePath}/config/CorsConfig.java` — lets the React dev server (`localhost:5173`) call `/api/**`.
-- `backend/src/main/java/${project.basePackagePath}/api/GlobalExceptionHandler.java` — turns validation errors, duplicate-value conflicts, and missing IDs into clean JSON responses.
-- `backend/src/main/resources/application.properties` — configures H2 in-memory storage, Hibernate schema creation, and port `8080` (overridable via `SERVER_PORT`).
-- `backend/mvnw`, `backend/mvnw.cmd`, `backend/.mvn/wrapper/maven-wrapper.properties` — Maven wrapper scripts so Maven does not need to be installed globally.
+## Backend
 
-## Shared Frontend Files
-
-- `frontend/src/entitiesConfig.js` — stores every entity's fields, labels, types, options, defaults, and `showInList` flags.
-- `frontend/src/api.js` — wraps `fetch` calls for list, create, update, and delete.
-- `frontend/src/App.jsx` — admin dashboard shell with the sidebar navigation and CRUD state.
-- `frontend/src/components/EntityTable.jsx` — renders table columns for fields where `showInList` is `true`.
-- `frontend/src/components/EntityForm.jsx` — renders the right HTML input for each of the 9 field types with `required`, `min`/`max`, `placeholder`, `defaultValue`, and dropdown `options`.
-- `frontend/src/components/ConfirmDialog.jsx` — asks for confirmation before deleting a record.
-
-## Entities You Configured
+<#if project.targetId == "java">
+- `backend/pom.xml` pins Spring Boot dependencies.
+- `backend/src/main/java/**/Application.java` starts the server.
+- `backend/src/main/java/**/entity/*.java` defines JPA tables and validation.
+- `backend/src/main/java/**/repository/*.java` supplies database operations.
+- `backend/src/main/java/**/api/*.java` exposes REST endpoints.
+<#else>
+- `backend/App.csproj` pins .NET and EF Core dependencies.
+- `backend/Program.cs` starts ASP.NET Core, configures SQLite and maps REST endpoints.
+- `backend/Models/*.cs` defines entities and DataAnnotations validation.
+</#if>
 
 <#list project.sections as s>
-### ${s.label} (`${s.pascalName}`)
+## ${s.label}
 
-- **Table:** `${s.tableName}`
-- **REST path:** `${s.apiPath}`
-- **Generated backend files:**
-  - `backend/src/main/java/${project.basePackagePath}/entity/${s.pascalName}.java`
-  - `backend/src/main/java/${project.basePackagePath}/repository/${s.pascalName}Repository.java`
-  - `backend/src/main/java/${project.basePackagePath}/api/${s.pascalName}Controller.java`
+Endpoint: `${s.apiPath}`. Table: `${s.tableName}`.
 
-| Field | Label | Spec Type | Java Type | Required | Unique | Shown in List |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Field | Type | Backend type | Required | Unique | In list |
+| --- | --- | --- | --- | --- | --- |
 <#list s.fields as f>
-| `${f.name}` | ${f.label} | `${f.type}` | `${f.targetType}` | ${f.required?string("Yes", "No")} | ${f.unique?string("Yes", "No")} | ${f.showInList?string("Yes", "No")} |
+| `${f.name}` | `${f.type}` | `${f.targetType}` | ${f.required?string("Yes", "No")} | ${f.unique?string("Yes", "No")} | ${f.showInList?string("Yes", "No")} |
 </#list>
-
 </#list>
