@@ -55,6 +55,13 @@ public class ProjectModel {
     public List<SectionModel> getSections() { return sections; }
     public List<SectionModel> getAllSections() { return allSections; }
     public Map<String, Object> getTarget() { return target; }
+    public List<FieldModel> getContactFields() {
+        return sections.stream()
+                .flatMap(page -> page.getPortfolioSections().stream())
+                .filter(PortfolioSectionModel::isContact)
+                .flatMap(section -> section.fields().stream())
+                .toList();
+    }
 
     public boolean isCrud() { return "crud".equalsIgnoreCase(projectType); }
     public boolean isPortfolio() { return "portfolio".equalsIgnoreCase(projectType); }

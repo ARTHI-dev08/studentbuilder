@@ -13,6 +13,35 @@ using (var scope = app.Services.CreateScope()) scope.ServiceProvider.GetRequired
 app.MapPost("/api/messages", async (Dictionary<string, JsonElement> input, MessageDb db) =>
 {
     if (input.Count == 0) return Results.BadRequest(new { error = "Message is empty" });
+<#list project.contactFields as field>
+    input.TryGetValue("${field.name}", out var ${field.name}Value);
+<#if field.required>
+    if (${field.name}Value.ValueKind == JsonValueKind.Undefined || ${field.name}Value.ValueKind == JsonValueKind.Null ||
+        (${field.name}Value.ValueKind == JsonValueKind.String && string.IsNullOrWhiteSpace(${field.name}Value.GetString())))
+        return Results.BadRequest(new { error = "${field.label?replace('"', '\\"')} is required" });
+</#if>
+<#if field.email>
+    if (${field.name}Value.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(${field.name}Value.GetString()) &&
+        !System.Text.RegularExpressions.Regex.IsMatch(${field.name}Value.GetString()!, @"^[^\s@]+@[^\s@]+\.[^\s@]+$"))
+        return Results.BadRequest(new { error = "Invalid ${field.label?replace('"', '\\"')}" });
+</#if>
+<#if field.stringType && field.hasMin>
+    if (${field.name}Value.ValueKind == JsonValueKind.String && ${field.name}Value.GetString()!.Length < ${field.minInt})
+        return Results.BadRequest(new { error = "${field.label?replace('"', '\\"')} is too short" });
+</#if>
+<#if field.stringType && field.hasMax>
+    if (${field.name}Value.ValueKind == JsonValueKind.String && ${field.name}Value.GetString()!.Length > ${field.maxInt})
+        return Results.BadRequest(new { error = "${field.label?replace('"', '\\"')} is too long" });
+</#if>
+<#if field.number && field.hasMin>
+    if (${field.name}Value.ValueKind == JsonValueKind.Number && ${field.name}Value.GetDouble() < ${field.min?c})
+        return Results.BadRequest(new { error = "${field.label?replace('"', '\\"')} is too small" });
+</#if>
+<#if field.number && field.hasMax>
+    if (${field.name}Value.ValueKind == JsonValueKind.Number && ${field.name}Value.GetDouble() > ${field.max?c})
+        return Results.BadRequest(new { error = "${field.label?replace('"', '\\"')} is too large" });
+</#if>
+</#list>
     if (input.Values.Any(value => value.ValueKind == JsonValueKind.String && (value.GetString()?.Length ?? 0) > 5000))
         return Results.BadRequest(new { error = "Field is too long" });
     if (input.TryGetValue("email", out var email) && email.ValueKind == JsonValueKind.String &&
@@ -24,7 +53,13 @@ app.MapPost("/api/messages", async (Dictionary<string, JsonElement> input, Messa
     await db.SaveChangesAsync();
     return Results.Created("/api/messages/" + message.Id, View(message));
 });
-app.MapGet("/api/messages", async (MessageDb db) => (await db.Messages.ToListAsync()).Select(View).ToList());
+app.MapGet("/api/messages", async (HttpRequest request, MessageDb db) =>
+{
+    var configured = Environment.GetEnvironmentVariable("OWNER_KEY");
+    if (string.IsNullOrWhiteSpace(configured) || request.Headers["X-Owner-Key"] != configured)
+        return Results.Unauthorized();
+    return Results.Ok((await db.Messages.ToListAsync()).Select(View).ToList());
+});
 app.Run();
 
 static Dictionary<string, object?> View(Message message)

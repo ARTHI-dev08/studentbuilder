@@ -18,7 +18,8 @@ async function waitFor(url) {
   throw new Error('Timed out waiting for ' + url);
 }
 async function startVite(cwd, port) {
-  const child = spawn('npm.cmd', ['run', 'dev', '--', '--port', String(port)], { cwd, shell: true, stdio: 'ignore', windowsHide: true });
+  const child = spawn('cmd.exe', ['/d', '/s', '/c', 'npm.cmd run dev -- --port ' + Number(port)],
+    { cwd, stdio: 'ignore', windowsHide: true });
   processes.push(child);
   await waitFor('http://localhost:' + port);
 }
@@ -63,7 +64,15 @@ try {
     catch { console.log('SKIP ' + name + ': run verify-all.ps1 first'); continue; }
     await startVite(frontend, port);
     const appPage = await browser.newPage({ viewport: { width: 1440, height: 960 }, deviceScaleFactor: 1 });
+    if (spec === 'crud-student') {
+      await appPage.route('**/api/students', route => route.fulfill({
+        status: 200, contentType: 'application/json',
+        body: JSON.stringify([{ id: 1, fullName: 'Alex Morgan', email: 'alex@college.edu', cgpa: 9.2 },
+          { id: 2, fullName: 'Priya Shah', email: 'priya@college.edu', cgpa: 8.7 }]),
+      }));
+    }
     await appPage.goto('http://localhost:' + port);
+    if (spec === 'crud-student') await appPage.getByText('Alex Morgan').waitFor();
     await appPage.screenshot({ path: path.join(output, name), fullPage: true });
     console.log('PASS ' + name);
     await appPage.close();

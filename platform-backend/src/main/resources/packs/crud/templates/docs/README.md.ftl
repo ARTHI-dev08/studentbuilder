@@ -1,6 +1,6 @@
 # ${project.appName}
 
-Generated CRUD dashboard with React and Vite, backed by <#if project.targetId == "java">Spring Boot ${project.target.springBootVersion}, JPA and H2<#else>ASP.NET Core .NET 10, EF Core and SQLite</#if>.
+Generated CRUD dashboard with React and Vite, backed by <#if project.targetId == "java">Spring Boot ${project.target.springBootVersion}, JPA and H2<#else>ASP.NET Core .NET 10, EF Core and SQLite</#if>. Use Node.js 24 for the frontend.
 
 Theme: `${project.theme}`. Entities: <#list project.sections as s>`${s.pascalName}`<#sep>, </#list>.
 

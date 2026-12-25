@@ -2,11 +2,13 @@ package com.studentbuilder;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.studentbuilder.engine.PackManifest;
 import com.studentbuilder.engine.PackRegistry;
 import java.net.URL;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
 
@@ -24,6 +26,10 @@ class ManifestTemplatesExistTest {
             assertFalse(manifest.getFiles().isEmpty(), "Pack '" + pack.id() + "' manifest has no files");
 
             for (PackManifest.Entry entry : manifest.getFiles()) {
+                assertTrue(Set.of("project", "section").contains(entry.getScope()), "Invalid manifest scope in " + pack.id());
+                assertTrue(entry.getCondition() == null || Set.of("hasBackend", "javaBackend", "csharpBackend").contains(entry.getCondition()),
+                        "Invalid manifest condition in " + pack.id());
+                assertFalse(entry.getOutput().startsWith("/") || entry.getOutput().contains(".."), "Unsafe output path in " + pack.id());
                 String resourcePath = "packs/" + pack.id() + "/templates/" + entry.getTemplate();
                 URL resource = classLoader.getResource(resourcePath);
                 assertNotNull(
