@@ -38,6 +38,11 @@ export async function validateSpec(spec) {
   return handleJsonResponse(response);
 }
 
+export async function previewSpec(spec) {
+  const response = await fetch('/api/preview', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(spec) });
+  return handleJsonResponse(response);
+}
+
 // Generate the project ZIP and trigger a browser file download.
 export async function generateZip(spec) {
   const response = await fetch('/api/generate', {
