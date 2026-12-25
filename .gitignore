@@ -1,4 +1,6 @@
-target/
+**/target/
+!platform-backend/src/main/java/com/studentbuilder/target/
+!platform-backend/src/main/java/com/studentbuilder/target/*.java
 node_modules/
 platform-ui/node_modules/
 dist/
