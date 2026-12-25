@@ -3,6 +3,7 @@ package com.studentbuilder.engine;
 import com.studentbuilder.model.FieldModel;
 import com.studentbuilder.model.ProjectModel;
 import com.studentbuilder.model.SectionModel;
+import com.studentbuilder.model.PortfolioSectionModel;
 import com.studentbuilder.spec.FieldSpec;
 import com.studentbuilder.spec.PageOrEntitySpec;
 import com.studentbuilder.spec.ProjectSpec;
@@ -51,7 +52,14 @@ public class ModelBuilder {
                 ? section.getName()
                 : section.getLabel().trim();
 
-        return new SectionModel(section.getName().trim(), label, section.isEnabled(), fields);
+        List<PortfolioSectionModel> portfolioSections = section.getSections().stream()
+                .map(s -> new PortfolioSectionModel(
+                        s.getName().trim(),
+                        s.getLabel() == null || s.getLabel().isBlank() ? s.getName().trim() : s.getLabel().trim(),
+                        s.getType(),
+                        s.getFields().stream().map(f -> buildField(f, target)).toList()))
+                .toList();
+        return new SectionModel(section.getName().trim(), label, section.isEnabled(), fields, portfolioSections);
     }
 
     private FieldModel buildField(FieldSpec field, OutputTarget target) {

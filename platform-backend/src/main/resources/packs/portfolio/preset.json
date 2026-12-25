@@ -1,0 +1,6 @@
+{
+  "id": "portfolio",
+  "displayName": "Developer Portfolio",
+  "description": "A responsive portfolio with editable content and an optional contact API.",
+  "presets": []
+}

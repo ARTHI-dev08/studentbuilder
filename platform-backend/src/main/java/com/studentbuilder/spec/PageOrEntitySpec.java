@@ -14,6 +14,7 @@ public class PageOrEntitySpec {
     private String label;
     private boolean enabled = true;
     private List<FieldSpec> fields = new ArrayList<>();
+    private List<PortfolioSectionSpec> sections = new ArrayList<>();
 
     public String getName() {
         return name;
@@ -45,5 +46,10 @@ public class PageOrEntitySpec {
 
     public void setFields(List<FieldSpec> fields) {
         this.fields = fields == null ? new ArrayList<>() : fields;
+    }
+
+    public List<PortfolioSectionSpec> getSections() { return sections; }
+    public void setSections(List<PortfolioSectionSpec> sections) {
+        this.sections = sections == null ? new ArrayList<>() : sections;
     }
 }

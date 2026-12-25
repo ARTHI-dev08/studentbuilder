@@ -3,6 +3,7 @@ package com.studentbuilder.engine;
 import com.studentbuilder.spec.FieldSpec;
 import com.studentbuilder.spec.PageOrEntitySpec;
 import com.studentbuilder.spec.ProjectSpec;
+import com.studentbuilder.spec.PortfolioSectionSpec;
 import com.studentbuilder.target.OutputTarget;
 import com.studentbuilder.target.TargetRegistry;
 import java.util.ArrayList;
@@ -29,6 +30,9 @@ public class SpecValidator {
     );
 
     private static final Set<String> SUPPORTED_THEMES = Set.of("light", "dark", "ocean", "forest");
+    private static final Set<String> PORTFOLIO_THEMES = Set.of("aurora", "minimal", "sunset");
+    private static final Set<String> PORTFOLIO_SECTION_TYPES = Set.of(
+            "hero", "about", "skills", "projects", "experience", "education", "contact", "links", "customText");
 
     // Common SQL/JPA reserved words that break H2 tables or columns if unquoted.
     private static final Set<String> SQL_RESERVED_WORDS = Set.of(
@@ -69,9 +73,10 @@ public class SpecValidator {
             errors.add("app.name is required.");
         } else {
             String theme = spec.getApp().getTheme().toLowerCase(Locale.ROOT);
-            if (!SUPPORTED_THEMES.contains(theme)) {
+            Set<String> themes = "portfolio".equalsIgnoreCase(projectType) ? PORTFOLIO_THEMES : SUPPORTED_THEMES;
+            if (!themes.contains(theme)) {
                 errors.add("app.theme '" + spec.getApp().getTheme()
-                        + "' is invalid. Allowed values: light, dark, ocean, forest.");
+                        + "' is invalid for " + projectType + ". Allowed values: " + String.join(", ", themes) + ".");
             }
         }
 
@@ -126,8 +131,29 @@ public class SpecValidator {
             errors.add("Duplicate " + sectionWord + " name '" + sectionName + "'.");
         }
 
-        if (isPortfolio && "contact".equalsIgnoreCase(sectionName) && section.getFields().isEmpty()) {
-            errors.add("The Contact page must keep at least one field.");
+        if (isPortfolio) {
+            Set<String> seenPortfolioSections = new HashSet<>();
+            for (PortfolioSectionSpec portfolioSection : section.getSections()) {
+                String name = portfolioSection.getName();
+                String context = location + ", section '" + name + "'";
+                if (isBlank(name) || !IDENTIFIER_PATTERN.matcher(name).matches()) {
+                    errors.add(context + " has an invalid identifier name.");
+                } else if (isReservedWord(name, target)) {
+                    errors.add(context + " uses reserved word '" + name + "'.");
+                } else if (!seenPortfolioSections.add(name.toLowerCase(Locale.ROOT))) {
+                    errors.add(context + " has a duplicate section name.");
+                }
+                if (!PORTFOLIO_SECTION_TYPES.contains(portfolioSection.getType())) {
+                    errors.add(context + " has unsupported type '" + portfolioSection.getType() + "'.");
+                }
+                if ("contact".equals(portfolioSection.getType()) && portfolioSection.getFields().isEmpty()) {
+                    errors.add(context + " needs at least one field.");
+                }
+                Set<String> sectionFields = new HashSet<>();
+                for (FieldSpec field : portfolioSection.getFields()) {
+                    validateField(field, context, target, sectionFields, errors);
+                }
+            }
         }
 
         Set<String> seenFieldNames = new HashSet<>();

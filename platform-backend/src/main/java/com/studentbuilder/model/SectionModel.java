@@ -20,8 +20,14 @@ public class SectionModel {
     private final String apiPath;
     private final List<FieldModel> fields;
     private final List<FieldModel> listFields;
+    private final List<PortfolioSectionModel> portfolioSections;
 
     public SectionModel(String name, String label, boolean enabled, List<FieldModel> fields) {
+        this(name, label, enabled, fields, List.of());
+    }
+
+    public SectionModel(String name, String label, boolean enabled, List<FieldModel> fields,
+                        List<PortfolioSectionModel> portfolioSections) {
         this.name = name;
         this.label = label;
         this.enabled = enabled;
@@ -33,6 +39,7 @@ public class SectionModel {
         this.apiPath = "/api/" + this.pluralName.toLowerCase();
         this.fields = fields;
         this.listFields = fields.stream().filter(FieldModel::isShowInList).toList();
+        this.portfolioSections = portfolioSections;
     }
 
     public String getName() { return name; }
@@ -46,6 +53,7 @@ public class SectionModel {
     public String getApiPath() { return apiPath; }
     public List<FieldModel> getFields() { return fields; }
     public List<FieldModel> getListFields() { return listFields; }
+    public List<PortfolioSectionModel> getPortfolioSections() { return portfolioSections; }
 
     public boolean isHasDateField() {
         return fields.stream().anyMatch(FieldModel::isDate);
@@ -84,6 +92,6 @@ public class SectionModel {
     }
 
     public boolean isContactPage() {
-        return "contact".equalsIgnoreCase(name);
+        return portfolioSections.stream().anyMatch(PortfolioSectionModel::isContact);
     }
 }

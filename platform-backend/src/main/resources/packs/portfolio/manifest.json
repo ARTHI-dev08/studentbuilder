@@ -1,0 +1,5 @@
+{
+  "files": [
+    { "template": "docs/SPEC.md.ftl", "output": "SPEC.md", "scope": "project", "condition": null }
+  ]
+}

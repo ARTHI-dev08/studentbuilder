@@ -10,6 +10,7 @@ import com.studentbuilder.spec.AppConfig;
 import com.studentbuilder.spec.FieldSpec;
 import com.studentbuilder.spec.PageOrEntitySpec;
 import com.studentbuilder.spec.ProjectSpec;
+import com.studentbuilder.spec.PortfolioSectionSpec;
 import com.studentbuilder.target.JavaTarget;
 import com.studentbuilder.target.TargetRegistry;
 import java.util.List;
@@ -115,6 +116,56 @@ class SpecValidatorTest {
         assertFalse(result.valid());
         assertTrue(result.errors().stream().anyMatch(e -> e.toLowerCase().contains("at least one")),
                 "Expected zero entities error, got: " + result.errors());
+    }
+
+    @Test
+    void portfolioRequiresHomePage() {
+        ProjectSpec spec = portfolioSpec();
+        spec.getPages().get(0).setName("Work");
+        assertTrue(validator.validate(spec).errors().stream().anyMatch(e -> e.contains("Home page")));
+    }
+
+    @Test
+    void contactSectionRequiresField() {
+        ProjectSpec spec = portfolioSpec();
+        PortfolioSectionSpec contact = new PortfolioSectionSpec();
+        contact.setName("contactMe");
+        contact.setType("contact");
+        spec.getPages().get(0).getSections().add(contact);
+        assertTrue(validator.validate(spec).errors().stream().anyMatch(e -> e.contains("at least one field")));
+        contact.setFields(List.of(field("email", "Email", "email")));
+        assertTrue(validator.validate(spec).valid());
+    }
+
+    @Test
+    void portfolioSectionNamesMustBeIdentifiersAndUnique() {
+        ProjectSpec spec = portfolioSpec();
+        PortfolioSectionSpec duplicate = new PortfolioSectionSpec();
+        duplicate.setName("intro");
+        duplicate.setType("about");
+        spec.getPages().get(0).getSections().add(duplicate);
+        assertTrue(validator.validate(spec).errors().stream().anyMatch(e -> e.contains("duplicate section")));
+        duplicate.setName("2 wrong");
+        assertTrue(validator.validate(spec).errors().stream().anyMatch(e -> e.contains("invalid identifier")));
+    }
+
+    private ProjectSpec portfolioSpec() {
+        ProjectSpec spec = new ProjectSpec();
+        spec.setProjectType("portfolio");
+        AppConfig app = new AppConfig();
+        app.setName("My Portfolio");
+        app.setTheme("aurora");
+        spec.setApp(app);
+        PageOrEntitySpec home = new PageOrEntitySpec();
+        home.setName("Home");
+        home.setLabel("Home");
+        PortfolioSectionSpec hero = new PortfolioSectionSpec();
+        hero.setName("intro");
+        hero.setType("hero");
+        hero.setFields(List.of(field("headline", "Headline", "text")));
+        home.setSections(new java.util.ArrayList<>(List.of(hero)));
+        spec.setPages(List.of(home));
+        return spec;
     }
 
     private ProjectSpec validStudentSpec() {
