@@ -1,0 +1,17 @@
+{
+  "projectType": "portfolio", "target": "java",
+  "app": { "name": "Alex Portfolio", "theme": "aurora" },
+  "pages": [{ "name": "Home", "label": "Home", "sections": [
+    { "name": "intro", "label": "Introduction", "type": "hero", "fields": [
+      { "name": "headline", "label": "Headline", "type": "text", "defaultValue": "Hi, I'm Alex." },
+      { "name": "description", "label": "Description", "type": "longText", "defaultValue": "I build thoughtful web apps." }
+    ] },
+    { "name": "projects", "label": "Projects", "type": "projects", "fields": [
+      { "name": "campusApp", "label": "Campus App", "type": "longText", "defaultValue": "A student project planner." }
+    ] },
+    { "name": "contact", "label": "Contact", "type": "contact", "fields": [
+      { "name": "email", "label": "Email", "type": "email", "required": true },
+      { "name": "message", "label": "Message", "type": "longText", "required": true }
+    ] }
+  ] }]
+}

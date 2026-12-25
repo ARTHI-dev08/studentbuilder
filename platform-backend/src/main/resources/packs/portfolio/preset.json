@@ -2,5 +2,30 @@
   "id": "portfolio",
   "displayName": "Developer Portfolio",
   "description": "A responsive portfolio with editable content and an optional contact API.",
-  "presets": []
+  "presets": [
+    { "name": "Home", "label": "Home", "enabled": true, "sections": [
+      { "name": "intro", "label": "Introduction", "type": "hero", "fields": [
+        { "name": "headline", "label": "Headline", "type": "text", "defaultValue": "Hi, I'm Alex. I build for the web." },
+        { "name": "description", "label": "Introduction", "type": "longText", "defaultValue": "Developer, designer, and lifelong learner making useful digital products." }
+      ] },
+      { "name": "about", "label": "About", "type": "about", "fields": [
+        { "name": "description", "label": "My story", "type": "longText", "defaultValue": "I care about clear design, clean code, and small details that make software enjoyable to use." }
+      ] },
+      { "name": "skills", "label": "Skills", "type": "skills", "fields": [
+        { "name": "toolkit", "label": "Toolkit", "type": "longText", "defaultValue": "React\nJava\nSpring Boot\nCSS\nSQL" }
+      ] },
+      { "name": "projects", "label": "Projects", "type": "projects", "fields": [
+        { "name": "projectOne", "label": "Campus Companion", "type": "longText", "defaultValue": "A simple way for students to find and share campus events." },
+        { "name": "projectTwo", "label": "Study Planner", "type": "longText", "defaultValue": "A focused dashboard for assignments and learning goals." }
+      ] },
+      { "name": "experience", "label": "Experience", "type": "experience", "fields": [
+        { "name": "internship", "label": "Software Engineering Intern", "type": "longText", "defaultValue": "Built accessible interfaces and learned to ship in a team." }
+      ] },
+      { "name": "contact", "label": "Contact", "type": "contact", "fields": [
+        { "name": "name", "label": "Your name", "type": "text", "required": true, "placeholder": "Your name" },
+        { "name": "email", "label": "Email", "type": "email", "required": true, "placeholder": "you@example.com" },
+        { "name": "message", "label": "Message", "type": "longText", "required": true, "placeholder": "Tell me about your project" }
+      ] }
+    ] }
+  ]
 }

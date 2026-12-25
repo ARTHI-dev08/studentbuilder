@@ -1,0 +1,12 @@
+{
+  "projectType": "portfolio", "target": "java",
+  "app": { "name": "Alex Portfolio", "theme": "minimal" },
+  "pages": [{ "name": "Home", "label": "Home", "sections": [
+    { "name": "intro", "label": "Introduction", "type": "hero", "fields": [
+      { "name": "headline", "label": "Headline", "type": "text", "defaultValue": "Hi, I'm Alex." }
+    ] },
+    { "name": "skills", "label": "Skills", "type": "skills", "fields": [
+      { "name": "toolkit", "label": "Toolkit", "type": "longText", "defaultValue": "React\nJava\nCSS" }
+    ] }
+  ] }]
+}

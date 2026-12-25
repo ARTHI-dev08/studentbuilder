@@ -103,6 +103,12 @@ public class TemplateRenderer {
         if ("hasBackend".equals(condition)) {
             return model.isHasBackend();
         }
+        if ("javaBackend".equals(condition)) {
+            return model.isHasBackend() && "java".equals(model.getTargetId());
+        }
+        if ("csharpBackend".equals(condition)) {
+            return model.isHasBackend() && "csharp".equals(model.getTargetId());
+        }
         throw new IllegalArgumentException("Unknown manifest condition: " + condition);
     }
 
