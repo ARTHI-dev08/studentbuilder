@@ -157,6 +157,26 @@ try {
                     $created = Invoke-RestMethod -Uri $url -Method Post -ContentType 'application/json' -Body $payload
                     $listed = @(Invoke-RestMethod -Uri $url -Method Get -Headers $headers)
                     if (-not ($listed | Where-Object { $_.id -eq $created.id })) { throw 'Created record missing from GET response' }
+                    if ($kind -eq 'portfolio') {
+                        Stop-Tree $generated
+                        $env:OWNER_KEY = 'verify-owner-key'
+                        $restartOut = Join-Path $dir 'api-restart-out.log'
+                        $restartErr = Join-Path $dir 'api-restart-err.log'
+                        if ($target -eq 'java') {
+                            $generated = Start-Process -FilePath 'java' -ArgumentList '-jar', ('"' + $jar.FullName + '"'), '--server.port=8081' `
+                                -WorkingDirectory $backendDir -RedirectStandardOutput $restartOut -RedirectStandardError $restartErr -PassThru -WindowStyle Hidden
+                        } else {
+                            $env:ASPNETCORE_URLS = 'http://localhost:8081'
+                            try {
+                                $generated = Start-Process -FilePath 'dotnet' -ArgumentList 'bin/Debug/net10.0/App.dll' `
+                                    -WorkingDirectory $backendDir -RedirectStandardOutput $restartOut -RedirectStandardError $restartErr -PassThru -WindowStyle Hidden
+                            } finally { $env:ASPNETCORE_URLS = $oldUrls }
+                        }
+                        $env:OWNER_KEY = $oldOwnerKey
+                        if (-not (Wait-ForUrl $url 90 $headers)) { throw 'Backend did not restart' }
+                        $persisted = @(Invoke-RestMethod -Uri $url -Method Get -Headers $headers)
+                        if (-not ($persisted | Where-Object { $_.id -eq $created.id })) { throw 'Message was lost after restart' }
+                    }
                     $row.API = 'PASS'
                     Write-Host "[$name] API PASS"
                 } catch { $row.API = 'FAIL'; Write-Host "[$name] API FAIL: $_" -ForegroundColor Red }

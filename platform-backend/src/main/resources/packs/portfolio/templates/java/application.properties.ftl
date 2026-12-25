@@ -3,8 +3,8 @@
 spring.application.name=${project.appKebab}
 server.port=${r"${SERVER_PORT:8080}"}
 
-# In-memory H2 database (data resets when the server stops).
-spring.datasource.url=jdbc:h2:mem:appdb
+# File-backed H2 database keeps contact messages across restarts.
+spring.datasource.url=jdbc:h2:file:./messages
 spring.datasource.driver-class-name=org.h2.Driver
 spring.datasource.username=sa
 spring.datasource.password=

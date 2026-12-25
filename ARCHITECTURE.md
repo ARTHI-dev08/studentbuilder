@@ -16,7 +16,7 @@ All fields share `name`, `label`, `type`, `required`, `placeholder`, `defaultVal
 
 Each project type has one folder under `platform-backend/src/main/resources/packs/`. Its `preset.json` supplies starter data, `manifest.json` declares outputs, and `templates/` contains FreeMarker templates. Manifest entries have four keys: `template`, `output`, `scope`, `condition`. Conditions are blank, `hasBackend`, `javaBackend` or `csharpBackend`. A scope of `section` renders once per enabled CRUD entity; project scope renders once.
 
-CRUD creates a React dashboard and a backend. Portfolio creates a React site from `content.json`; a backend is emitted only if an enabled section has type `contact`. Java uses Spring Boot 4.2.1 and H2. C# uses .NET 10, EF Core 10.0.16 and SQLite. Both expose the same CRUD and message routes and camel-case JSON for the shared frontend.
+CRUD creates a React dashboard and a backend. Portfolio creates a React site from `content.json`; a backend is emitted only if an enabled section has type `contact`. Java uses Spring Boot 4.2.1 and H2 (file-backed for portfolio messages). C# uses .NET 10, EF Core 10.0.16 and SQLite. Both expose the same CRUD and message routes and camel-case JSON for the shared frontend.
 
 ## Add a pack
 

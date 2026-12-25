@@ -6,7 +6,7 @@
 | --- | --- |
 | 0 Analysis | Inspected the engine, UI, templates and verifier; recorded baseline in `ANALYSIS.md`. Fixed an ignore pattern that hid Java target source files from Git. |
 | 1 Spec v2 | Added ordered portfolio sections, shared field attributes, theme and identifier validation, Home requirement and contact field rule. |
-| 2 Portfolio | Added Aurora, Minimal and Sunset portfolio generation, editable `content.json`, responsive React sections and a conditional Java contact backend. |
+| 2 Portfolio | Added Aurora, Minimal and Sunset portfolio generation, editable `content.json`, responsive React sections and conditional contact backends with local message storage. |
 | 3 CRUD | Added generated dashboard search, pagination, save/delete notifications, improved icons, focus handling and clearer form metadata. |
 | 4 Targets | Added C# target, .NET 10 ASP.NET Core backend, EF Core 10.0.16 with SQLite, matching REST routes and target-aware docs. |
 | 5 UI | Replaced the CRUD-only wizard with five steps, a three-panel builder, live preview, structure tree, inspector, presets, undo/redo, Learn view and responsive styling. |
@@ -16,7 +16,7 @@ The installed SDKs were .NET 9.0.317, 10.0.400 and 10.0.401. Generated C# projec
 
 ## Verification results
 
-The final full matrix passed on 2026-12-25 after the dependency update and contact validation changes. `N/A` means the contact-free portfolio intentionally has no backend. Contact API checks include rejecting missing required fields and rejecting owner reads without `X-Owner-Key`.
+The final full matrix passed on 2026-12-25 after the dependency update and contact validation changes. `N/A` means the contact-free portfolio intentionally has no backend. Contact API checks include rejecting missing required fields, rejecting owner reads without `X-Owner-Key`, and retaining messages across backend restarts.
 
 | Spec | Target | ZIP | Frontend | Backend | API |
 | --- | --- | --- | --- | --- | --- |
