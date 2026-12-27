@@ -46,6 +46,11 @@ try {
   await page.getByRole('button', { name: /C# ASP.NET Core/ }).click();
   await page.getByRole('button', { name: /Continue/ }).click();
   await page.getByRole('button', { name: /Open builder/ }).click();
+  const outlineSections = await page.locator('.outline .outline-row.depth-1').count();
+  const previewSections = await page.locator('.mini-site .mini-section').count();
+  if (outlineSections !== previewSections || outlineSections !== 6) {
+    throw new Error('Outline and preview disagree: ' + outlineSections + ' vs ' + previewSections);
+  }
   await page.getByRole('button', { name: /\+ Add field/ }).first().click();
   await page.screenshot({ path: path.join(output, 'builder.png'), fullPage: true });
   await page.getByRole('button', { name: /Learn/ }).click();

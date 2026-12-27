@@ -152,6 +152,10 @@ public class SpecValidator {
                 Set<String> sectionFields = new HashSet<>();
                 for (FieldSpec field : portfolioSection.getFields()) {
                     validateField(field, context, target, sectionFields, errors);
+                    if (!"contact".equals(portfolioSection.getType()) && isBlank(field.getDefaultValue())) {
+                        errors.add(context + ", field '" + field.getName()
+                                + "' needs content in defaultValue. Add text in the inspector or remove the empty field.");
+                    }
                 }
             }
         }

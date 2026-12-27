@@ -149,6 +149,14 @@ class SpecValidatorTest {
         assertTrue(validator.validate(spec).errors().stream().anyMatch(e -> e.contains("invalid identifier")));
     }
 
+    @Test
+    void portfolioContentFieldRequiresText() {
+        ProjectSpec spec = portfolioSpec();
+        spec.getPages().get(0).getSections().get(0).getFields().get(0).setDefaultValue("");
+        assertTrue(validator.validate(spec).errors().stream()
+                .anyMatch(error -> error.contains("needs content in defaultValue")));
+    }
+
     private ProjectSpec portfolioSpec() {
         ProjectSpec spec = new ProjectSpec();
         spec.setProjectType("portfolio");
@@ -163,6 +171,7 @@ class SpecValidatorTest {
         hero.setName("intro");
         hero.setType("hero");
         hero.setFields(List.of(field("headline", "Headline", "text")));
+        hero.getFields().get(0).setDefaultValue("Hello, I build for the web.");
         home.setSections(new java.util.ArrayList<>(List.of(hero)));
         spec.setPages(List.of(home));
         return spec;
